@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>سجل التطبيقات | د. أحمد حميد أحمد العبادي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1c2117;
+    --paper:#f4efe3;
+    --paper-dark:#eae2cf;
+    --ledger-navy:#1e3a34;
+    --ledger-green:#2f6f5e;
+    --brass:#b08d57;
+    --brass-light:#d4b483;
+    --line:#c9bfa1;
+    --danger:#9c4033;
+    --shadow: 0 8px 24px rgba(28,33,23,0.14);
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      repeating-linear-gradient(180deg, transparent 0 38px, rgba(176,141,87,0.10) 38px 39px),
+      var(--paper);
+    color:var(--ink);
+    font-family:'Cairo',sans-serif;
+    min-height:100vh;
+    padding-bottom:80px;
+  }
+
+  header.top{
+    background:var(--ledger-navy);
+    color:var(--paper);
+    padding:38px 24px 30px;
+    position:relative;
+    overflow:hidden;
+    border-bottom:6px double var(--brass);
+  }
+  header.top::before{
+    content:"";
+    position:absolute; inset:0;
+    background-image: repeating-linear-gradient(90deg, rgba(255,255,255,0.03) 0 1px, transparent 1px 120px);
+    pointer-events:none;
+  }
+  .top-inner{max-width:1080px;margin:0 auto;position:relative;}
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    letter-spacing:.14em;
+    font-size:12px;
+    color:var(--brass-light);
+    text-transform:uppercase;
+    margin-bottom:10px;
+  }
+  h1.title{
+    font-family:'Amiri',serif;
+    font-weight:700;
+    font-size:clamp(30px,4.5vw,46px);
+    margin:0 0 8px;
+    line-height:1.25;
+  }
+  .subtitle{
+    color:#d7dfd7;
+    font-size:15.5px;
+    max-width:640px;
+    line-height:1.9;
+  }
+  .prof-line{
+    margin-top:18px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12.5px;
+    color:var(--brass-light);
+    border-top:1px solid rgba(255,255,255,0.15);
+    padding-top:14px;
+    display:flex;
+    gap:20px;
+    flex-wrap:wrap;
+  }
+
+  main{max-width:1080px;margin:0 auto;padding:34px 24px 0;}
+
+  .toolbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:14px;
+    margin-bottom:26px;
+    flex-wrap:wrap;
+  }
+  .count-badge{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:13px;
+    color:var(--ledger-navy);
+    background:var(--paper-dark);
+    border:1px solid var(--line);
+    padding:6px 14px;
+    border-radius:2px;
+  }
+  button.primary-btn{
+    background:var(--ledger-green);
+    color:#fdfaf1;
+    border:none;
+    padding:12px 22px;
+    font-family:'Cairo',sans-serif;
+    font-weight:700;
+    font-size:14.5px;
+    border-radius:3px;
+    cursor:pointer;
+    box-shadow:var(--shadow);
+    transition:transform .15s ease, background .15s ease;
+  }
+  button.primary-btn:hover{background:#255c4d; transform:translateY(-1px);}
+  button.primary-btn:focus-visible{outline:3px solid var(--brass); outline-offset:2px;}
+
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(280px,1fr));
+    gap:22px;
+  }
+
+  .card{
+    background:#fffdf7;
+    border:1px solid var(--line);
+    border-radius:4px;
+    box-shadow:var(--shadow);
+    position:relative;
+    padding:22px 20px 18px;
+    display:flex;
+    flex-direction:column;
+    min-height:190px;
+    transition:transform .18s ease, box-shadow .18s ease;
+  }
+  .card:hover{transform:translateY(-3px); box-shadow:0 14px 30px rgba(28,33,23,0.18);}
+  .card::before{
+    content:attr(data-num);
+    position:absolute;
+    top:0; right:0;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    color:var(--brass);
+    background:var(--paper-dark);
+    padding:4px 10px;
+    border-radius:0 4px 0 4px;
+    border-inline-start:1px solid var(--line);
+    border-bottom:1px solid var(--line);
+  }
+  .card-tag{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10.5px;
+    letter-spacing:.08em;
+    color:var(--ledger-green);
+    text-transform:uppercase;
+    margin-bottom:8px;
+  }
+  .card h3{
+    font-family:'Amiri',serif;
+    font-size:21px;
+    margin:0 0 8px;
+    color:var(--ink);
+    line-height:1.4;
+  }
+  .card p.desc{
+    font-size:13.5px;
+    color:#4a4a3f;
+    line-height:1.8;
+    flex-grow:1;
+    margin:0 0 14px;
+  }
+  .card .divider{
+    border:none;
+    border-top:1px dashed var(--line);
+    margin:0 0 14px;
+  }
+  .card-actions{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+  }
+  .card-actions a.open-link{
+    flex:1;
+    text-align:center;
+    background:var(--ledger-navy);
+    color:#f4efe3;
+    text-decoration:none;
+    font-size:13.5px;
+    font-weight:600;
+    padding:9px 10px;
+    border-radius:3px;
+    transition:background .15s ease;
+  }
+  .card-actions a.open-link:hover{background:#152a25;}
+  .card-actions a.open-link.disabled{
+    background:#ddd4bc;
+    color:#8a8060;
+    pointer-events:none;
+  }
+  .icon-btn{
+    background:transparent;
+    border:1px solid var(--line);
+    color:var(--ink);
+    width:36px; height:36px;
+    border-radius:3px;
+    cursor:pointer;
+    font-size:15px;
+    display:flex;align-items:center;justify-content:center;
+    transition:background .15s ease;
+  }
+  .icon-btn:hover{background:var(--paper-dark);}
+  .icon-btn.delete:hover{background:#f4dcd6; color:var(--danger); border-color:var(--danger);}
+
+  .empty-state{
+    text-align:center;
+    padding:60px 20px;
+    color:#8a8060;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:14px;
+    border:1px dashed var(--line);
+    border-radius:4px;
+    background:#fffdf7;
+  }
+
+  /* Modal */
+  .modal-overlay{
+    position:fixed; inset:0;
+    background:rgba(20,24,17,0.55);
+    display:none;
+    align-items:center; justify-content:center;
+    z-index:100;
+    padding:20px;
+  }
+  .modal-overlay.show{display:flex;}
+  .modal{
+    background:#fffdf7;
+    border-radius:6px;
+    max-width:460px;
+    width:100%;
+    padding:28px 26px;
+    box-shadow:0 20px 50px rgba(0,0,0,0.35);
+    border-top:5px solid var(--brass);
+  }
+  .modal h2{
+    font-family:'Amiri',serif;
+    font-size:23px;
+    margin:0 0 18px;
+  }
+  .field{margin-bottom:16px;}
+  .field label{
+    display:block;
+    font-size:13px;
+    font-weight:700;
+    margin-bottom:6px;
+    color:var(--ledger-navy);
+  }
+  .field input, .field textarea{
+    width:100%;
+    padding:10px 12px;
+    border:1px solid var(--line);
+    border-radius:3px;
+    font-family:'Cairo',sans-serif;
+    font-size:14px;
+    background:var(--paper);
+  }
+  .field textarea{resize:vertical; min-height:70px;}
+  .field input:focus, .field textarea:focus{
+    outline:2px solid var(--ledger-green);
+    outline-offset:1px;
+  }
+  .modal-actions{
+    display:flex;
+    gap:10px;
+    margin-top:20px;
+  }
+  .modal-actions button{
+    flex:1;
+    padding:11px;
+    border-radius:3px;
+    font-family:'Cairo',sans-serif;
+    font-weight:700;
+    font-size:14px;
+    cursor:pointer;
+    border:none;
+  }
+  .btn-cancel{background:var(--paper-dark); color:var(--ink); border:1px solid var(--line) !important;}
+  .btn-save{background:var(--ledger-green); color:#fff;}
+
+  footer.foot{
+    max-width:1080px;
+    margin:50px auto 0;
+    padding:20px 24px;
+    color:#8a8060;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11.5px;
+    border-top:1px solid var(--line);
+    text-align:center;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="eyebrow">سجل رقم ٠٠١ — لوحة التطبيقات التعليمية</div>
+    <h1 class="title">سجل التطبيقات</h1>
+    <p class="subtitle">صفحة واحدة تجمع كل التطبيقات التفاعلية، مع إمكانية إضافة قيد جديد أو شطب قيد قائم، تمامًا كدفتر أستاذ حي يتوسع كلما ظهر مشروع جديد.</p>
+    <div class="prof-line">
+      <span>الأستاذ المُشرف: د. أحمد حميد أحمد العبادي</span>
+      <span>القسم: المحاسبة</span>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="toolbar">
+    <span class="count-badge" id="countBadge">٠ تطبيقات مسجّلة</span>
+    <button class="primary-btn" id="openAddModal">+ إضافة تطبيق جديد</button>
+  </div>
+
+  <div class="grid" id="grid"></div>
+  <div class="empty-state" id="emptyState" style="display:none;">
+    لا توجد تطبيقات مسجّلة بعد — اضغط "إضافة تطبيق جديد" لبدء السجل.
+  </div>
+</main>
+
+<footer class="foot">يُحفظ السجل محليًا في هذا المتصفح — كل جهاز يحتفظ بنسخته الخاصة من القائمة.</footer>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <h2 id="modalTitle">إضافة تطبيق جديد</h2>
+    <input type="hidden" id="editId">
+    <div class="field">
+      <label for="appName">اسم التطبيق</label>
+      <input type="text" id="appName" placeholder="مثال: تعلم القيد المزدوج">
+    </div>
+    <div class="field">
+      <label for="appTag">تصنيف قصير (اختياري)</label>
+      <input type="text" id="appTag" placeholder="مثال: محاسبة — عربي">
+    </div>
+    <div class="field">
+      <label for="appDesc">وصف مختصر</label>
+      <textarea id="appDesc" placeholder="جملة أو جملتان عن محتوى التطبيق"></textarea>
+    </div>
+    <div class="field">
+      <label for="appUrl">رابط التطبيق على Netlify</label>
+      <input type="text" id="appUrl" placeholder="https://example.netlify.app">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" id="cancelModal">إلغاء</button>
+      <button class="btn-save" id="saveModal">حفظ</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'apps-hub-entries-v1';
+
+const defaultApps = [
+  {
+    id:'seed-1',
+    name:'تعلم القيد المزدوج',
+    tag:'محاسبة — ثنائي اللغة',
+    desc:'تطبيق تفاعلي من ثماني وحدات لتعليم القيد المزدوج، مع تبديل بين العربية والإنجليزية واختبار نهائي مقيّم.',
+    url:''
+  },
+  {
+    id:'seed-2',
+    name:'Standard Cost Accounting',
+    tag:'Accounting — English',
+    desc:'An interactive app covering material, labor, and overhead variances with an AI-assisted solver.',
+    url:''
+  },
+  {
+    id:'seed-3',
+    name:'مبادئ المحاسبة',
+    tag:'محاسبة — عربي',
+    desc:'تطبيق تفاعلي في مبادئ المحاسبة بالمصطلحات العربية والدينار العراقي.',
+    url:''
+  },
+  {
+    id:'seed-4',
+    name:'استوديو تحويل الصوت',
+    tag:'إنتاج فيديو',
+    desc:'أداة لتحسين جودة الصوت لمقاطع اليوتيوب بخمسة إعدادات مسبقة.',
+    url:''
+  },
+  {
+    id:'seed-5',
+    name:'نادي الصداقة العائلي',
+    tag:'مجتمع رقمي',
+    desc:'منصة تواصل عائلية بها تسجيل دخول للأعضاء، رسائل جماعية، مشاركة وسائط، ومكالمات مباشرة.',
+    url:''
+  }
+];
+
+function loadApps(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw){
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(defaultApps));
+      return defaultApps.slice();
+    }
+    return JSON.parse(raw);
+  }catch(e){
+    return defaultApps.slice();
+  }
+}
+
+function saveApps(apps){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(apps));
+}
+
+function toArabicDigits(n){
+  const map = {'0':'٠','1':'١','2':'٢','3':'٣','4':'٤','5':'٥','6':'٦','7':'٧','8':'٨','9':'٩'};
+  return String(n).split('').map(d => map[d] !== undefined ? map[d] : d).join('');
+}
+
+let apps = loadApps();
+
+const grid = document.getElementById('grid');
+const emptyState = document.getElementById('emptyState');
+const countBadge = document.getElementById('countBadge');
+
+function render(){
+  grid.innerHTML = '';
+  countBadge.textContent = toArabicDigits(apps.length) + ' تطبيقات مسجّلة';
+
+  if(apps.length === 0){
+    emptyState.style.display = 'block';
+    return;
+  }
+  emptyState.style.display = 'none';
+
+  apps.forEach((app, idx) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.setAttribute('data-num', 'قيد ' + toArabicDigits(String(idx+1).padStart(3,'0')));
+
+    const tagHtml = app.tag ? `<div class="card-tag">${escapeHtml(app.tag)}</div>` : '';
+    const safeUrl = normalizeUrl(app.url);
+    const hasUrl = safeUrl.length > 0;
+
+    card.innerHTML = `
+      ${tagHtml}
+      <h3>${escapeHtml(app.name)}</h3>
+      <p class="desc">${escapeHtml(app.desc || '')}</p>
+      <hr class="divider">
+      <div class="card-actions">
+        <a class="open-link ${hasUrl ? '' : 'disabled'}" href="${hasUrl ? escapeAttr(safeUrl) : '#'}" target="_blank" rel="noopener noreferrer">${hasUrl ? 'فتح التطبيق' : 'لم يُضَف الرابط بعد'}</a>
+        <button class="icon-btn edit-btn" title="تعديل" data-id="${app.id}">✎</button>
+        <button class="icon-btn delete delete-btn" title="حذف" data-id="${app.id}">✕</button>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+
+  document.querySelectorAll('.edit-btn').forEach(btn => {
+    btn.addEventListener('click', () => openEdit(btn.getAttribute('data-id')));
+  });
+  document.querySelectorAll('.delete-btn').forEach(btn => {
+    btn.addEventListener('click', () => deleteApp(btn.getAttribute('data-id')));
+  });
+}
+
+function escapeHtml(str){
+  const div = document.createElement('div');
+  div.textContent = str || '';
+  return div.innerHTML;
+}
+function escapeAttr(str){
+  return (str || '').replace(/"/g,'&quot;');
+}
+
+function normalizeUrl(url){
+  const trimmed = (url || '').trim();
+  if(!trimmed) return '';
+  if(/^https?:\/\//i.test(trimmed)) return trimmed;
+  return 'https://' + trimmed;
+}
+
+function deleteApp(id){
+  if(!confirm('هل تريد حذف هذا التطبيق من السجل؟')) return;
+  apps = apps.filter(a => a.id !== id);
+  saveApps(apps);
+  render();
+}
+
+const modalOverlay = document.getElementById('modalOverlay');
+const modalTitle = document.getElementById('modalTitle');
+const editIdField = document.getElementById('editId');
+const appNameField = document.getElementById('appName');
+const appTagField = document.getElementById('appTag');
+const appDescField = document.getElementById('appDesc');
+const appUrlField = document.getElementById('appUrl');
+
+function openAdd(){
+  modalTitle.textContent = 'إضافة تطبيق جديد';
+  editIdField.value = '';
+  appNameField.value = '';
+  appTagField.value = '';
+  appDescField.value = '';
+  appUrlField.value = '';
+  modalOverlay.classList.add('show');
+  appNameField.focus();
+}
+
+function openEdit(id){
+  const app = apps.find(a => a.id === id);
+  if(!app) return;
+  modalTitle.textContent = 'تعديل التطبيق';
+  editIdField.value = app.id;
+  appNameField.value = app.name;
+  appTagField.value = app.tag || '';
+  appDescField.value = app.desc || '';
+  appUrlField.value = app.url || '';
+  modalOverlay.classList.add('show');
+  appNameField.focus();
+}
+
+function closeModal(){
+  modalOverlay.classList.remove('show');
+}
+
+document.getElementById('openAddModal').addEventListener('click', openAdd);
+document.getElementById('cancelModal').addEventListener('click', closeModal);
+modalOverlay.addEventListener('click', (e) => {
+  if(e.target === modalOverlay) closeModal();
+});
+document.addEventListener('keydown', (e) => {
+  if(e.key === 'Escape' && modalOverlay.classList.contains('show')) closeModal();
+});
+
+document.getElementById('saveModal').addEventListener('click', () => {
+  const name = appNameField.value.trim();
+  if(!name){
+    alert('يرجى إدخال اسم التطبيق.');
+    return;
+  }
+  const id = editIdField.value;
+  const data = {
+    name,
+    tag: appTagField.value.trim(),
+    desc: appDescField.value.trim(),
+    url: normalizeUrl(appUrlField.value)
+  };
+
+  if(id){
+    const idx = apps.findIndex(a => a.id === id);
+    if(idx > -1) apps[idx] = { ...apps[idx], ...data };
+  } else {
+    apps.push({ id: 'app-' + Date.now(), ...data });
+  }
+
+  saveApps(apps);
+  render();
+  closeModal();
+});
+
+render();
+</script>
+
+</body>
+</html>
